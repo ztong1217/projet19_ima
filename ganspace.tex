@@ -1,0 +1,174 @@
+% =============================================================================
+%  Section: GANSpace -- Unsupervised Exploration of Latent Directions
+%  (author: Tong ZHENG)
+% =============================================================================
+
+GANSpace~\cite{harkonen2020ganspace} takes an unsupervised approach to latent
+editing: without any attribute labels, it asks which directions of $\Wspace$
+account for most of the variation between faces, and whether those directions are
+interpretable. Its answer is that the principal components of $\Wspace$ can be used
+directly as edit directions, which avoids the need for a classifier, labelled data
+or per-attribute training. This section states the method, reproduces the authors'
+named edits on StyleGAN2-FFHQ, and shows the layer-wise editing it enables. It is
+the unsupervised counterpart to InterFaceGAN (\Cref{sec:interfacegan}).
+
+\subsection{Principle: PCA in the $\Wspace$ space}
+\label{subsec:gs-principle}
+
+\paragraph{Intuition.} If a generator spends most of its variation on a few factors
+(gender, pose, age, lighting), those factors should show up as the
+highest-variance directions of the latent codes. Principal Component Analysis (PCA)
+finds exactly the directions of greatest variance, so running PCA on a large
+sample of $\Wspace$ codes is a label-free way to find the axes the model varies
+along.
+
+\paragraph{Method.} We sample many codes and map them to $\Wspace$, then run PCA on
+the result: the principal components $\bm{v}_1,\bm{v}_2,\dots$ are the orthogonal
+directions of greatest variance (the eigenvectors of the codes' covariance), and
+$\sigma_k$ is the standard deviation of the codes along $\bm{v}_k$. Each $\bm{v}_k$
+is a candidate edit direction and $\sigma_k$ a natural step size for it. These
+directions describe the \emph{generator}, not any one image, so we compute them
+once and reuse them for generated faces here and for the real face of
+\Cref{sec:realimage}.
+
+\paragraph{Editing.} To edit a face we move its code along a component and
+resynthesise. In its simplest form,
+\begin{equation}
+  \latentw' = \latentw + \alpha\,\sigma_k\,\bm{v}_k ,
+  \label{eq:gs-edit}
+\end{equation}
+where $\alpha$ is the edit strength, measured in units of $\sigma_k$. Crucially, we
+add the offset only at a chosen range of style layers, which restricts the edit to
+one scale (coarse pose vs.\ fine colour, \Cref{subsec:sg-ideas}). We follow the
+GANSpace reference implementation in two small details: the step is measured from
+the average position along the axis, and truncation is applied after the edit so the
+result stays realistic. \Cref{alg:gs-edit} summarises the full operator.
+
+\begin{algorithm}[htbp]
+\DontPrintSemicolon
+\KwIn{base code $\latentw$; component $\bm{v}_k$ with scale $\sigma_k$; step $\alpha$;
+      layer range $[\ell_{\text{start}},\ell_{\text{end}}]$}
+\KwOut{edited image}
+$d \leftarrow \langle\,\latentw-\bar{\latentw},\ \bm{v}_k\,\rangle$
+   \tcp*{how far the code already sits along this axis}
+\For{each style layer $\ell$ in $[\ell_{\text{start}},\ell_{\text{end}}]$}{
+  $\latentw^{(\ell)} \leftarrow \latentw^{(\ell)} - d\,\bm{v}_k + \alpha\,\sigma_k\,\bm{v}_k$
+     \tcp*{re-centre on the axis, then step}
+}
+apply truncation to $\latentw$, then synthesise $G(\latentw)$\;
+\caption{GANSpace edit: a centred, layer-restricted move along one component.}
+\label{alg:gs-edit}
+\end{algorithm}
+
+\subsection{Reproduction on generated images}
+\label{subsec:gs-repro}
+
+\paragraph{The variation is concentrated.}
+\Cref{tab:gs-variance} reports the cumulative variance captured by the first few
+components. The top $8$ components already account for $46\%$ of the variation and
+the top $32$ for $70\%$, so a small number of directions explains most of what the
+generator varies. This is what makes PCA a practical way to discover edits: only a
+few of the $512$ directions need to be inspected.
+
+\begin{table}[htbp]
+  \centering
+  \caption{Cumulative variance captured by the first $k$ PCA directions of
+  StyleGAN2-FFHQ. A few components dominate.}
+  \label{tab:gs-variance}
+  \small
+  \begin{tabular}{lccccccc}
+    \toprule
+    \# components $k$ & 4 & 8 & 16 & 32 & 64 & 128 & 256\\
+    \midrule
+    cumulative variance & $27.5\%$ & $45.8\%$ & $59.8\%$ & $69.8\%$
+                        & $78.7\%$ & $87.5\%$ & $94.8\%$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\paragraph{Named directions reproduce.}
+A central claim of GANSpace is that individual components correspond to nameable
+attributes. Rather than guess labels, we reuse the authors' published
+(component, layers, strength) settings; \Cref{tab:gs-edits} lists a subset and
+\Cref{fig:gs-edits} shows the full sweep. Each row moves one component from
+$-0.5\sigma$ to $+\sigma$, injected only at the listed layers. ``Big smile''
+(PC$_{19}$, layer~4), ``Bald'' (PC$_{21}$, layers~2--4), ``Eyebrow thickness''
+(PC$_{37}$, layer~8) and ``Lipstick'' (PC$_{34}$, layer~10) each change essentially
+one attribute while leaving identity, pose and background mostly intact, which
+reproduces the reported behaviour on our network.
+
+\begin{table}[htbp]
+  \centering
+  \caption{A subset of the published StyleGAN2-FFHQ GANSpace directions we
+  reproduced. Layers are listed inclusively (a single number means one style
+  input); restricting the offset to a narrow band is what localises the edit
+  (cf.\ \Cref{subsec:gs-layerwise}).}
+  \label{tab:gs-edits}
+  \small
+  \begin{tabular}{lccc}
+    \toprule
+    Attribute & Component & Layers & strength\\
+    \midrule
+    Makeup            & PC$_{0}$  & 8    & $+9.0$\\
+    Big smile         & PC$_{19}$ & 4    & $+10.0$\\
+    Bald              & PC$_{21}$ & 2--4 & $+18.2$\\
+    Eyebrow thickness & PC$_{37}$ & 8    & $+20.0$\\
+    Lipstick          & PC$_{34}$ & 10   & $+20.0$\\
+    Head angle (up)   & PC$_{11}$ & 1--3 & $-10.5$\\
+    Curly hair        & PC$_{47}$ & 3--5 & $-60.0$\\
+    \bottomrule
+  \end{tabular}
+\end{table}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\linewidth]{gs_named_edits}
+  \caption{Reproduction of the GANSpace named edits on StyleGAN2-FFHQ. Each row is
+  one published direction (label, component, layers and strength on the left),
+  swept from $-0.5\sigma$ (left) through the unedited base (middle) to $+\sigma$
+  (right) and injected only at the listed layers. Most directions move a single
+  nameable attribute, though some entanglement is visible (e.g.\ ``Big smile'' also
+  drifts age and hair).}
+  \label{fig:gs-edits}
+\end{figure}
+
+\subsection{Layer-wise disentanglement: one component, four injection sites}
+\label{subsec:gs-layerwise}
+
+A key property of the method is that the same direction $\bm{v}_k$ produces
+different edits depending on which layers receive it. \Cref{fig:gs-layerwise}
+injects one top component at four ranges: all layers, coarse (0--3), middle (4--7)
+and fine (8--17). The coarse injection changes geometry (face shape, pose), the
+middle injection changes facial features, the fine injection changes mainly colour
+and lighting, and the all-layer injection mixes all three and is the most
+entangled. The direction is the same across rows; only its injection site changes.
+This follows from the layer hierarchy already seen with style mixing
+(\Cref{fig:sg-mixing}), and it is why the named edits of \Cref{fig:gs-edits} stay
+clean: confining a component to one or two layers keeps it from leaking into other
+scales.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.9\linewidth]{gs_layerwise}
+  \caption{Layer-wise disentanglement. One principal component, injected at four
+  different layer ranges (rows), swept $-\sigma\!\to\!+\sigma$ (columns) with the
+  base face in the centre. Coarse layers act on pose and shape, fine layers on
+  colour and lighting. Some distortion appears at the extreme columns of the fine
+  row when the edit is pushed too far.}
+  \label{fig:gs-layerwise}
+\end{figure}
+
+\subsection{Cross-identity consistency}
+\label{subsec:gs-cross}
+
+If a component is a genuine axis of variation, it should act consistently across
+different starting faces. Applying the ``big smile'' direction (PC$_{19}$, layer~4)
+to four unrelated identities adds a comparable amount of smile to every subject
+while preserving each identity (\Cref{fig:gs-cross}, appendix). This indicates the
+component is a global semantic direction rather than a per-face accident ---
+InterFaceGAN reaches the same kind of global direction, but from a labelled
+boundary instead.
+
+With these directions validated on generated faces, the next step is to apply them
+to a real photograph. As \Cref{sec:realimage} shows, the edit direction is then no
+longer the limiting factor; the quality of the inversion is.

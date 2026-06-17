@@ -1,0 +1,256 @@
+%==============================================================================
+%  APM_4IM06_TP - Generative Models, Patch-based Methods, Computational Photography
+%  Project 19: Édition d'images de visages par manipulation de codes latents
+%  Academic year 2025/2026
+%
+%  Group project report template (4 members)
+%  Recommended compiler on Overleaf: pdfLaTeX
+%==============================================================================
+
+\documentclass[11pt, a4paper]{article}
+
+%------------------------------------------------------------------------------
+%  Language and encoding
+%------------------------------------------------------------------------------
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[french,english]{babel}   % english main, french available for the title
+\usepackage{lmodern}
+
+%------------------------------------------------------------------------------
+%  Page layout
+%------------------------------------------------------------------------------
+\usepackage[a4paper, margin=2.5cm]{geometry}
+\usepackage{setspace}
+\usepackage{microtype}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{indentfirst}
+\setlength{\parindent}{2em}
+\setlength{\parskip}{0pt}
+
+%------------------------------------------------------------------------------
+%  Mathematics
+%------------------------------------------------------------------------------
+\usepackage{amsmath, amssymb, amsthm}
+\usepackage{mathtools}
+\usepackage{bm}
+
+%------------------------------------------------------------------------------
+%  Figures, tables, algorithms
+%------------------------------------------------------------------------------
+\usepackage{graphicx}
+\graphicspath{{figures/}}
+\usepackage{subcaption}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage[section]{placeins}   % keep floats within the section that introduces them
+\usepackage[ruled,vlined]{algorithm2e}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta, calc, positioning}
+
+%------------------------------------------------------------------------------
+%  Links and references
+%------------------------------------------------------------------------------
+\usepackage[hidelinks]{hyperref}
+\usepackage{url}
+\usepackage{cleveref}
+
+%------------------------------------------------------------------------------
+%  Headers / footers
+%------------------------------------------------------------------------------
+\pagestyle{fancy}
+\fancyhf{}
+\lhead{\small Project 19 --- Face Editing}
+\rhead{\small APM\_4IM06\_TP}
+\cfoot{\thepage}
+\renewcommand{\headrulewidth}{0.4pt}
+
+%------------------------------------------------------------------------------
+%  Useful shortcuts
+%------------------------------------------------------------------------------
+\newcommand{\latentw}{\bm{w}}          % latent code w
+\newcommand{\latentz}{\bm{z}}          % latent code z
+\newcommand{\Wspace}{\mathcal{W}}      % W space
+\newcommand{\Zspace}{\mathcal{Z}}      % Z space
+\newcommand{\norm}[1]{\left\lVert #1 \right\rVert}
+
+%==============================================================================
+%  TITLE PAGE  (project title kept in French, rest in English)
+%==============================================================================
+\begin{document}
+
+\begin{titlepage}
+    \centering
+    \vspace*{1cm}
+
+    {\scshape\large Télécom Paris / Institut Polytechnique de Paris \par}
+    \vspace{0.3cm}
+    {\scshape APM\_4IM06\_TP --- Generative Models, Patch-based Methods,\\
+    Computational Photography \par}
+    {\small Academic year 2025/2026 \par}
+
+    \vspace{2.5cm}
+    \rule{\linewidth}{0.5mm} \\[0.4cm]
+    % --- Official project title: kept in French ---
+    {\huge\bfseries\foreignlanguage{french}{Projet 19 : Édition d'images de visages\\[0.3cm]
+    par manipulation de codes latents} \par}
+    \rule{\linewidth}{0.5mm} \\[0.6cm]
+
+    {\large Synthesis and semantic editing of faces\\
+    with StyleGAN / StyleGAN2 \par}
+
+    \vspace{2cm}
+
+    {\large\bfseries Group members \par}
+    \vspace{0.4cm}
+    {\large
+    Tong ZHENG \quad\textbar\quad Yongyan LUO \\[0.3cm]
+    Ke MA \quad\textbar\quad Yuang DING
+    \par}
+
+    \vspace{1.5cm}
+
+    {\large\bfseries Supervisor \par}
+    \vspace{0.2cm}
+    {\large Yann \textsc{Gousseau} \par}
+
+    \vfill
+    {\large \today \par}
+\end{titlepage}
+
+%==============================================================================
+%  ABSTRACT AND TABLE OF CONTENTS
+%==============================================================================
+\thispagestyle{empty}
+\tableofcontents
+\newpage
+
+
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\begin{abstract}
+\noindent
+This report studies the StyleGAN and StyleGAN2 generative architectures for
+realistic face synthesis and the manipulation of their latent codes for semantic
+editing. We compare two families of edit-direction methods: unsupervised discovery via PCA in the
+intermediate space $\Wspace$ (GANSpace) and supervised learning of linear attribute
+boundaries (InterFaceGAN). GANSpace recovers interpretable, layer-localised
+directions from unlabelled codes, while InterFaceGAN---trained from our own
+attribute classifiers and SVM boundaries---gives targeted edits and reduces
+attribute entanglement (e.g.\ glasses vs.\ age) through conditional manipulation.
+We then turn to real photographs, which must first be inverted into latent space.
+Comparing optimisation-based inversion ($\Wspace$ vs.\ $\Wspace^{+}$) with the pSp
+and e4e encoders on PSNR, SSIM, LPIPS and FID, we observe a consistent
+fidelity--editability trade-off: the codes that reconstruct most faithfully move
+away from the region of $\Wspace$ the generator handles well and edit less cleanly.
+Our main conclusion is
+that, for real-image editing, the quality of the inversion---more than the choice
+of edit direction---determines the final result.
+\end{abstract}
+
+
+\section{Introduction}
+\label{sec:intro}
+
+StyleGAN and StyleGAN2~\cite{karras2019style,karras2020analyzing} synthesise
+photorealistic faces and organise their intermediate latent space $\Wspace$ so
+that semantic attributes (e.g.\ pose, age, smile, glasses) align with roughly
+straight-line directions. Editing then reduces to moving a latent code along such a
+direction and resynthesising; the difficulty is how to find the directions and
+apply them to real photographs the generator has never produced.
+
+We study two ways of finding edit directions---unsupervised PCA (GANSpace,
+\Cref{sec:ganspace}) and supervised linear boundaries (InterFaceGAN,
+\Cref{sec:interfacegan})---after reproducing the pretrained generator
+(\Cref{sec:stylegan}), and then turn to real images, which must first be inverted
+into latent space. Comparing optimisation- and encoder-based inversion reveals a
+fidelity--editability trade-off whose main lesson is that, once a meaningful
+direction is available, it is the inversion---not the direction---that limits
+real-image editing.
+
+\section{StyleGAN as the Common Foundation}\label{sec:stylegan}
+\input{stylegan}
+
+\section{GANSpace: Unsupervised Exploration of Latent Directions}\label{sec:ganspace}
+\input{ganspace}
+
+\section{InterFaceGAN: Semantic Attribute Editing}\label{sec:interfacegan}
+% interfacegan.tex is written by another team member; guard the include so the
+% report still compiles before that file is added.
+\IfFileExists{interfacegan.tex}{\input{interfacegan}}%
+  {\textit{[Section to be added by the InterFaceGAN sub-team.]}\par}
+
+\section{Real Image Inversion and Editing}\label{sec:realimage}
+\input{real_image}
+\section{Discussion}
+
+\section{Conclusion}
+
+
+
+\newpage
+
+
+\section*{Use of Generative AI}
+\addcontentsline{toc}{section}{Use of Generative AI}
+
+%==============================================================================
+%  WORK DISTRIBUTION (optional, but often required)
+%==============================================================================
+\section*{Work distribution}
+\addcontentsline{toc}{section}{Work distribution}
+\begin{itemize}
+    \item \textbf{Member 1}: \dots
+    \item \textbf{Member 2}: \dots
+    \item \textbf{Member 3}: \dots
+    \item \textbf{Member 4}: \dots
+\end{itemize}
+
+
+\section*{Appendix}
+\addcontentsline{toc}{section}{Appendix}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.8\linewidth]{sg_ffhq_curated}
+  \caption{Unconditional StyleGAN2-FFHQ samples at $\psi=1$ (the four seeds of the
+  paper's Figure~11). The faces are sharp and varied and show none of the
+  ``water-droplet'' artefacts of the first StyleGAN. (\Cref{sec:stylegan}.)}
+  \label{fig:sg-ffhq}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.6\linewidth]{gs_cross_identity}
+  \caption{Cross-identity consistency of the ``big smile'' GANSpace component
+  (PC$_{19}$, layer~4). Rows are four unrelated identities; columns are $-\sigma$,
+  base, $+\sigma$. The same edit adds a comparable smile to each subject while
+  preserving identity. (\Cref{subsec:gs-cross}.)}
+  \label{fig:gs-cross}
+\end{figure}
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.86\linewidth]{inv_new_edits}
+  \caption{GANSpace edits applied to the $\Wspace^{+}$-inverted real face. Rows are
+  principal-component directions (full-W and layer-restricted); columns sweep
+  $-2\sigma\!\to\!+2\sigma$ with the reconstruction in the centre. Identity is
+  preserved, but the pose directions (PC$_2$ and its coarse-layer restriction)
+  transfer most clearly while global directions change little.}
+  \label{fig:inv-edits}
+\end{figure}
+
+
+
+%==============================================================================
+%  BIBLIOGRAPHY
+%==============================================================================
+\bibliographystyle{unsrt}
+\bibliography{refs}
+
+\end{document}

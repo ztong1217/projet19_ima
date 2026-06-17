@@ -1,0 +1,84 @@
+\begin{thebibliography}{10}
+
+\bibitem{karras2019style}
+Tero Karras, Samuli Laine, and Timo Aila.
+\newblock A style-based generator architecture for generative adversarial
+  networks.
+\newblock In {\em IEEE Conference on Computer Vision and Pattern Recognition
+  (CVPR)}, 2019.
+
+\bibitem{karras2020analyzing}
+Tero Karras, Samuli Laine, Miika Aittala, Janne Hellsten, Jaakko Lehtinen, and
+  Timo Aila.
+\newblock Analyzing and improving the image quality of {StyleGAN}.
+\newblock In {\em IEEE Conference on Computer Vision and Pattern Recognition
+  (CVPR)}, 2020.
+
+\bibitem{goodfellow2014gan}
+Ian Goodfellow, Jean Pouget-Abadie, Mehdi Mirza, Bing Xu, David Warde-Farley,
+  Sherjil Ozair, Aaron Courville, and Yoshua Bengio.
+\newblock Generative adversarial nets.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  2014.
+
+\bibitem{huang2017adain}
+Xun Huang and Serge Belongie.
+\newblock Arbitrary style transfer in real-time with adaptive instance
+  normalization.
+\newblock In {\em IEEE International Conference on Computer Vision (ICCV)},
+  2017.
+
+\bibitem{harkonen2020ganspace}
+Erik H{\"a}rk{\"o}nen, Aaron Hertzmann, Jaakko Lehtinen, and Sylvain Paris.
+\newblock {GANSpace}: Discovering interpretable {GAN} controls.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  2020.
+
+\bibitem{shen2020interfacegan}
+Yujun Shen, Ceyuan Yang, Xiaoou Tang, and Bolei Zhou.
+\newblock Interfacegan: Interpreting the disentangled face representation
+  learned by gans.
+\newblock {\em IEEE transactions on pattern analysis and machine intelligence},
+  44(4):2004--2018, 2020.
+
+\bibitem{zhang2018lpips}
+Richard Zhang, Phillip Isola, Alexei~A. Efros, Eli Shechtman, and Oliver Wang.
+\newblock The unreasonable effectiveness of deep features as a perceptual
+  metric.
+\newblock In {\em IEEE Conference on Computer Vision and Pattern Recognition
+  (CVPR)}, 2018.
+
+\bibitem{simonyan2015vgg}
+Karen Simonyan and Andrew Zisserman.
+\newblock Very deep convolutional networks for large-scale image recognition.
+\newblock In {\em International Conference on Learning Representations (ICLR)},
+  2015.
+
+\bibitem{karras2020ada}
+Tero Karras, Miika Aittala, Janne Hellsten, Samuli Laine, Jaakko Lehtinen, and
+  Timo Aila.
+\newblock Training generative adversarial networks with limited data.
+\newblock In {\em Advances in Neural Information Processing Systems (NeurIPS)},
+  2020.
+
+\bibitem{abdal2019image2stylegan}
+Rameen Abdal, Yipeng Qin, and Peter Wonka.
+\newblock {Image2StyleGAN}: How to embed images into the {StyleGAN} latent
+  space?
+\newblock In {\em IEEE International Conference on Computer Vision (ICCV)},
+  2019.
+
+\bibitem{richardson2021psp}
+Elad Richardson, Yuval Alaluf, Or~Patashnik, Yotam Nitzan, Yaniv Azar, Stav
+  Shapiro, and Daniel Cohen-Or.
+\newblock Encoding in style: a {StyleGAN} encoder for image-to-image
+  translation.
+\newblock In {\em IEEE Conference on Computer Vision and Pattern Recognition
+  (CVPR)}, 2021.
+
+\bibitem{tov2021e4e}
+Omer Tov, Yuval Alaluf, Yotam Nitzan, Or~Patashnik, and Daniel Cohen-Or.
+\newblock Designing an encoder for {StyleGAN} image manipulation.
+\newblock {\em ACM Transactions on Graphics (SIGGRAPH)}, 40(4), 2021.
+
+\end{thebibliography}

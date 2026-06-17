@@ -1,0 +1,181 @@
+\relax 
+\providecommand \babel@aux [2]{\global \let \babel@toc \@gobbletwo }
+\@nameuse{bbl@beforestart}
+\catcode `:\active 
+\catcode `;\active 
+\catcode `!\active 
+\catcode `?\active 
+\providecommand\hyper@newdestlabel[2]{}
+\providecommand\HyField@AuxAddToFields[1]{}
+\providecommand\HyField@AuxAddToCoFields[2]{}
+\providecommand \oddpage@label [2]{}
+\babel@aux{english}{}
+\citation{karras2019style}
+\citation{karras2020analyzing}
+\citation{karras2019style}
+\citation{karras2020analyzing}
+\citation{goodfellow2014gan}
+\citation{huang2017adain}
+\@writefile{toc}{\contentsline {section}{\numberline {1}Introduction}{1}{section.1}\protected@file@percent }
+\newlabel{sec:intro}{{1}{1}{Introduction}{section.1}{}}
+\newlabel{sec:intro@cref}{{[section][1][]1}{[1][1][]1}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {2}StyleGAN as the Common Foundation}{1}{section.2}\protected@file@percent }
+\newlabel{sec:stylegan}{{2}{1}{StyleGAN as the Common Foundation}{section.2}{}}
+\newlabel{sec:stylegan@cref}{{[section][2][]2}{[1][1][]1}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.1}Key ideas of StyleGAN}{1}{subsection.2.1}\protected@file@percent }
+\newlabel{subsec:sg-ideas}{{2.1}{1}{Key ideas of StyleGAN}{subsection.2.1}{}}
+\newlabel{subsec:sg-ideas@cref}{{[subsection][1][2]2.1}{[1][1][]1}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Mapping network and the intermediate space $\mathcal  {W}$.}{1}{paragraph*.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Style modulation.}{1}{paragraph*.2}\protected@file@percent }
+\newlabel{eq:adain}{{1}{2}{Style modulation}{equation.1}{}}
+\newlabel{eq:adain@cref}{{[equation][1][]1}{[1][1][]2}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Layer-wise control and noise.}{2}{paragraph*.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{The truncation trick.}{2}{paragraph*.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {1}{\ignorespaces StyleGAN generator. The mapping network turns the random code $\bm  {z}$ into the intermediate code $\bm  {w}$, which is injected at every resolution of the synthesis network as a style. Editing in this report modifies $\bm  {w}$; the layer at which the change is injected sets the scale of the effect.}}{2}{figure.caption.5}\protected@file@percent }
+\providecommand*\caption@xref[2]{\@setref\relax\@undefined{#1}}
+\newlabel{fig:sg-arch}{{1}{2}{StyleGAN generator. The mapping network turns the random code $\latentz $ into the intermediate code $\latentw $, which is injected at every resolution of the synthesis network as a style. Editing in this report modifies $\latentw $; the layer at which the change is injected sets the scale of the effect}{figure.caption.5}{}}
+\newlabel{fig:sg-arch@cref}{{[figure][1][]1}{[1][2][]2}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.2}Why StyleGAN is suitable for latent editing}{2}{subsection.2.2}\protected@file@percent }
+\newlabel{subsec:sg-why}{{2.2}{2}{Why StyleGAN is suitable for latent editing}{subsection.2.2}{}}
+\newlabel{subsec:sg-why@cref}{{[subsection][2][2]2.2}{[1][2][]2}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {2.3}What we reproduced, and what we learned}{2}{subsection.2.3}\protected@file@percent }
+\newlabel{subsec:sg-repro}{{2.3}{2}{What we reproduced, and what we learned}{subsection.2.3}{}}
+\newlabel{subsec:sg-repro@cref}{{[subsection][3][2]2.3}{[1][2][]2}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Unconditional synthesis.}{3}{paragraph*.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Style mixing: evidence of layer-wise control.}{3}{paragraph*.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {2}{\ignorespaces Style mixing on StyleGAN2-FFHQ. The top row and left column are independently sampled sources. Each interior cell takes its \emph  {coarse} styles (layers 0--6) from the column source and its \emph  {fine} styles (layers 7--17) from the row source, so structure and pose follow the column while colour and lighting follow the row. This illustrates the layer-wise behaviour of $\mathcal  {W}$.}}{3}{figure.caption.8}\protected@file@percent }
+\newlabel{fig:sg-mixing}{{2}{3}{Style mixing on StyleGAN2-FFHQ. The top row and left column are independently sampled sources. Each interior cell takes its \emph {coarse} styles (layers 0--6) from the column source and its \emph {fine} styles (layers 7--17) from the row source, so structure and pose follow the column while colour and lighting follow the row. This illustrates the layer-wise behaviour of $\Wspace $}{figure.caption.8}{}}
+\newlabel{fig:sg-mixing@cref}{{[figure][2][]2}{[1][3][]3}{}{}{}}
+\citation{harkonen2020ganspace}
+\@writefile{toc}{\contentsline {paragraph}{What we learned.}{4}{paragraph*.9}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {3}GANSpace: Unsupervised Exploration of Latent Directions}{4}{section.3}\protected@file@percent }
+\newlabel{sec:ganspace}{{3}{4}{GANSpace: Unsupervised Exploration of Latent Directions}{section.3}{}}
+\newlabel{sec:ganspace@cref}{{[section][3][]3}{[1][4][]4}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.1}Principle: PCA in the $\mathcal  {W}$ space}{4}{subsection.3.1}\protected@file@percent }
+\newlabel{subsec:gs-principle}{{3.1}{4}{Principle: PCA in the $\Wspace $ space}{subsection.3.1}{}}
+\newlabel{subsec:gs-principle@cref}{{[subsection][1][3]3.1}{[1][4][]4}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Intuition.}{4}{paragraph*.10}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Method.}{4}{paragraph*.11}\protected@file@percent }
+\@writefile{toc}{\contentsline {paragraph}{Editing.}{4}{paragraph*.12}\protected@file@percent }
+\newlabel{eq:gs-edit}{{2}{4}{Editing}{equation.2}{}}
+\newlabel{eq:gs-edit@cref}{{[equation][2][]2}{[1][4][]4}{}{}{}}
+\@writefile{loa}{\contentsline {algocf}{\numberline {1}{\ignorespaces GANSpace edit: a centred, layer-restricted move along one component.}}{4}{algocf.1}\protected@file@percent }
+\newlabel{alg:gs-edit}{{1}{4}{Editing}{algocf.1}{}}
+\newlabel{alg:gs-edit@cref}{{[algorithm][1][]1}{[1][4][]4}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.2}Reproduction on generated images}{5}{subsection.3.2}\protected@file@percent }
+\newlabel{subsec:gs-repro}{{3.2}{5}{Reproduction on generated images}{subsection.3.2}{}}
+\newlabel{subsec:gs-repro@cref}{{[subsection][2][3]3.2}{[1][4][]5}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{The variation is concentrated.}{5}{paragraph*.14}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {1}{\ignorespaces Cumulative variance captured by the first $k$ PCA directions of StyleGAN2-FFHQ. A few components dominate.}}{5}{table.caption.15}\protected@file@percent }
+\newlabel{tab:gs-variance}{{1}{5}{Cumulative variance captured by the first $k$ PCA directions of StyleGAN2-FFHQ. A few components dominate}{table.caption.15}{}}
+\newlabel{tab:gs-variance@cref}{{[table][1][]1}{[1][5][]5}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Named directions reproduce.}{5}{paragraph*.16}\protected@file@percent }
+\@writefile{lot}{\contentsline {table}{\numberline {2}{\ignorespaces A subset of the published StyleGAN2-FFHQ GANSpace directions we reproduced. Layers are listed inclusively (a single number means one style input); restricting the offset to a narrow band is what localises the edit (cf.\ \Cref  {subsec:gs-layerwise}).}}{5}{table.caption.17}\protected@file@percent }
+\newlabel{tab:gs-edits}{{2}{5}{A subset of the published StyleGAN2-FFHQ GANSpace directions we reproduced. Layers are listed inclusively (a single number means one style input); restricting the offset to a narrow band is what localises the edit (cf.\ \Cref {subsec:gs-layerwise})}{table.caption.17}{}}
+\newlabel{tab:gs-edits@cref}{{[table][2][]2}{[1][5][]5}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.3}Layer-wise disentanglement: one component, four injection sites}{5}{subsection.3.3}\protected@file@percent }
+\newlabel{subsec:gs-layerwise}{{3.3}{5}{Layer-wise disentanglement: one component, four injection sites}{subsection.3.3}{}}
+\newlabel{subsec:gs-layerwise@cref}{{[subsection][3][3]3.3}{[1][5][]5}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {3.4}Cross-identity consistency}{5}{subsection.3.4}\protected@file@percent }
+\newlabel{subsec:gs-cross}{{3.4}{5}{Cross-identity consistency}{subsection.3.4}{}}
+\newlabel{subsec:gs-cross@cref}{{[subsection][4][3]3.4}{[1][5][]5}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {3}{\ignorespaces Reproduction of the GANSpace named edits on StyleGAN2-FFHQ. Each row is one published direction (label, component, layers and strength on the left), swept from $-0.5\sigma $ (left) through the unedited base (middle) to $+\sigma $ (right) and injected only at the listed layers. Most directions move a single nameable attribute, though some entanglement is visible (e.g.\ ``Big smile'' also drifts age and hair).}}{6}{figure.caption.18}\protected@file@percent }
+\newlabel{fig:gs-edits}{{3}{6}{Reproduction of the GANSpace named edits on StyleGAN2-FFHQ. Each row is one published direction (label, component, layers and strength on the left), swept from $-0.5\sigma $ (left) through the unedited base (middle) to $+\sigma $ (right) and injected only at the listed layers. Most directions move a single nameable attribute, though some entanglement is visible (e.g.\ ``Big smile'' also drifts age and hair)}{figure.caption.18}{}}
+\newlabel{fig:gs-edits@cref}{{[figure][3][]3}{[1][5][]6}{}{}{}}
+\citation{shen2020interfacegan}
+\@writefile{lof}{\contentsline {figure}{\numberline {4}{\ignorespaces Layer-wise disentanglement. One principal component, injected at four different layer ranges (rows), swept $-\sigma \!\to \!+\sigma $ (columns) with the base face in the centre. Coarse layers act on pose and shape, fine layers on colour and lighting. Some distortion appears at the extreme columns of the fine row when the edit is pushed too far.}}{7}{figure.caption.19}\protected@file@percent }
+\newlabel{fig:gs-layerwise}{{4}{7}{Layer-wise disentanglement. One principal component, injected at four different layer ranges (rows), swept $-\sigma \!\to \!+\sigma $ (columns) with the base face in the centre. Coarse layers act on pose and shape, fine layers on colour and lighting. Some distortion appears at the extreme columns of the fine row when the edit is pushed too far}{figure.caption.19}{}}
+\newlabel{fig:gs-layerwise@cref}{{[figure][4][]4}{[1][5][]7}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {4}InterFaceGAN: Semantic Attribute Editing}{7}{section.4}\protected@file@percent }
+\newlabel{sec:interfacegan}{{4}{7}{InterFaceGAN: Semantic Attribute Editing}{section.4}{}}
+\newlabel{sec:interfacegan@cref}{{[section][4][]4}{[1][7][]7}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.1}Principle of InterFaceGAN}{7}{subsection.4.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.2}Reproduction of the InterFaceGAN Pipeline}{8}{subsection.4.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.1}Training Attribute Classifiers}{8}{subsubsection.4.2.1}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.2}Building a Latent Dataset}{8}{subsubsection.4.2.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.3}Learning Semantic Directions}{8}{subsubsection.4.2.3}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {4.2.4}Editing Generated Faces}{8}{subsubsection.4.2.4}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {5}{\ignorespaces Unconditional smile editing on a randomly generated face. From left to right: positive smile edit, original synthesized image, and negative smile edit.}}{9}{figure.caption.20}\protected@file@percent }
+\newlabel{fig:unconditional_smile}{{5}{9}{Unconditional smile editing on a randomly generated face. From left to right: positive smile edit, original synthesized image, and negative smile edit}{figure.caption.20}{}}
+\newlabel{fig:unconditional_smile@cref}{{[figure][5][]5}{[1][8][]9}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {4.3}Disentanglement Experiments: Glasses and Age}{9}{subsection.4.3}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {6}{\ignorespaces Comparison between unconditional and conditional editing for \textit  {Eyeglasses} with \textit  {Young} as the condition. Top row: unconditional editing. Bottom row: conditional editing.}}{10}{figure.caption.21}\protected@file@percent }
+\newlabel{fig:conditional_glasses_young}{{6}{10}{Comparison between unconditional and conditional editing for \textit {Eyeglasses} with \textit {Young} as the condition. Top row: unconditional editing. Bottom row: conditional editing}{figure.caption.21}{}}
+\newlabel{fig:conditional_glasses_young@cref}{{[figure][6][]6}{[1][9][]10}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {5}Real Image Inversion and Editing}{10}{section.5}\protected@file@percent }
+\newlabel{sec:realimage}{{5}{10}{Real Image Inversion and Editing}{section.5}{}}
+\newlabel{sec:realimage@cref}{{[section][5][]5}{[1][10][]10}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.1}Why inversion is necessary}{10}{subsection.5.1}\protected@file@percent }
+\newlabel{subsec:inv-why}{{5.1}{10}{Why inversion is necessary}{subsection.5.1}{}}
+\newlabel{subsec:inv-why@cref}{{[subsection][1][5]5.1}{[1][10][]10}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{Preprocessing.}{10}{paragraph*.22}\protected@file@percent }
+\citation{zhang2018lpips}
+\citation{simonyan2015vgg}
+\citation{karras2020ada}
+\citation{abdal2019image2stylegan}
+\@writefile{lof}{\contentsline {figure}{\numberline {7}{\ignorespaces Face-aware preprocessing. Left: detected face box. Middle: FFHQ-style square crop. Right: the $1024^{2}$ network input. Alignment to the FFHQ convention is a precondition for a faithful inversion.}}{11}{figure.caption.23}\protected@file@percent }
+\newlabel{fig:inv-crop}{{7}{11}{Face-aware preprocessing. Left: detected face box. Middle: FFHQ-style square crop. Right: the $1024^{2}$ network input. Alignment to the FFHQ convention is a precondition for a faithful inversion}{figure.caption.23}{}}
+\newlabel{fig:inv-crop@cref}{{[figure][7][]7}{[1][10][]11}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.2}Optimisation-based inversion: $\mathcal  {W}$ versus $\mathcal  {W}^{+}$}{11}{subsection.5.2}\protected@file@percent }
+\newlabel{subsec:inv-opt}{{5.2}{11}{Optimisation-based inversion: $\Wspace $ versus $\Wspace ^{+}$}{subsection.5.2}{}}
+\newlabel{subsec:inv-opt@cref}{{[subsection][2][5]5.2}{[1][11][]11}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{(a) $\mathcal  {W}$-space projection.}{11}{paragraph*.24}\protected@file@percent }
+\newlabel{eq:wproj}{{3}{11}{(a) $\Wspace $-space projection}{equation.3}{}}
+\newlabel{eq:wproj@cref}{{[equation][3][]3}{[1][11][]11}{}{}{}}
+\@writefile{toc}{\contentsline {paragraph}{(b) $\mathcal  {W}^{+}$ projection (Image2StyleGAN).}{11}{paragraph*.25}\protected@file@percent }
+\newlabel{eq:wplusproj}{{4}{11}{(b) $\Wspace ^{+}$ projection (Image2StyleGAN)}{equation.4}{}}
+\newlabel{eq:wplusproj@cref}{{[equation][4][]4}{[1][11][]11}{}{}{}}
+\citation{richardson2021psp}
+\citation{tov2021e4e}
+\@writefile{lof}{\contentsline {figure}{\numberline {8}{\ignorespaces Reconstruction quality of the two inversions on the same target under the same $1000$-step budget. Each panel shows the target, the reconstruction $G(\bm  {w}^{*})$ and the (log-scale) loss curve. Enlarging the search space from $\mathcal  {W}$ to $\mathcal  {W}^{+}$ roughly halves the perceptual distance and recovers person-specific detail.}}{12}{figure.caption.26}\protected@file@percent }
+\newlabel{fig:inv-compare}{{8}{12}{Reconstruction quality of the two inversions on the same target under the same $1000$-step budget. Each panel shows the target, the reconstruction $G(\latentw ^{*})$ and the (log-scale) loss curve. Enlarging the search space from $\Wspace $ to $\Wspace ^{+}$ roughly halves the perceptual distance and recovers person-specific detail}{figure.caption.26}{}}
+\newlabel{fig:inv-compare@cref}{{[figure][8][]8}{[1][11][]12}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.3}Encoder-based inversion: pSp and e4e}{12}{subsection.5.3}\protected@file@percent }
+\newlabel{subsec:inv-encoder}{{5.3}{12}{Encoder-based inversion: pSp and e4e}{subsection.5.3}{}}
+\newlabel{subsec:inv-encoder@cref}{{[subsection][3][5]5.3}{[1][12][]12}{}{}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.1}Encoder-based Image Inversion with pSp}{12}{subsubsection.5.3.1}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {9}{\ignorespaces Structure of pSp }}{13}{figure.caption.27}\protected@file@percent }
+\newlabel{fig:psp}{{9}{13}{Structure of pSp}{figure.caption.27}{}}
+\newlabel{fig:psp@cref}{{[figure][9][]9}{[1][12][]13}{}{}{}}
+\@writefile{toc}{\contentsline {subsubsection}{\numberline {5.3.2}Encoder-based Image Inversion with e4e}{13}{subsubsection.5.3.2}\protected@file@percent }
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.4}Quantitative comparison: reconstruction fidelity}{14}{subsection.5.4}\protected@file@percent }
+\newlabel{subsec:inv-quant}{{5.4}{14}{Quantitative comparison: reconstruction fidelity}{subsection.5.4}{}}
+\newlabel{subsec:inv-quant@cref}{{[subsection][4][5]5.4}{[1][13][]14}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {10}{\ignorespaces Reconstruction fidelity of the four inversions (\texttt  {vgg} $=\mathcal  {W}$ projection, \texttt  {image2stylegan} $=\mathcal  {W}^{+}$ projection, plus the pSp and e4e encoders) on PSNR, SSIM (higher is better) and LPIPS, FID (lower is better). }}{14}{figure.caption.28}\protected@file@percent }
+\newlabel{fig:inv-metrics}{{10}{14}{Reconstruction fidelity of the four inversions (\texttt {vgg} $=\Wspace $ projection, \texttt {image2stylegan} $=\Wspace ^{+}$ projection, plus the pSp and e4e encoders) on PSNR, SSIM (higher is better) and LPIPS, FID (lower is better)}{figure.caption.28}{}}
+\newlabel{fig:inv-metrics@cref}{{[figure][10][]10}{[1][14][]14}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {11}{\ignorespaces Qualitative reconstructions for three faces}}{14}{figure.caption.29}\protected@file@percent }
+\newlabel{fig:inv-recon-grid}{{11}{14}{Qualitative reconstructions for three faces}{figure.caption.29}{}}
+\newlabel{fig:inv-recon-grid@cref}{{[figure][11][]11}{[1][14][]14}{}{}{}}
+\@writefile{toc}{\contentsline {subsection}{\numberline {5.5}Editing the inverted face}{15}{subsection.5.5}\protected@file@percent }
+\newlabel{subsec:inv-edit}{{5.5}{15}{Editing the inverted face}{subsection.5.5}{}}
+\newlabel{subsec:inv-edit@cref}{{[subsection][5][5]5.5}{[1][14][]15}{}{}{}}
+\@writefile{toc}{\contentsline {section}{\numberline {6}Discussion}{15}{section.6}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{\numberline {7}Conclusion}{15}{section.7}\protected@file@percent }
+\bibstyle{unsrt}
+\bibdata{refs}
+\@writefile{toc}{\contentsline {section}{Use of Generative AI}{16}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Work distribution}{16}{section.7}\protected@file@percent }
+\@writefile{toc}{\contentsline {section}{Appendix}{16}{section.7}\protected@file@percent }
+\@writefile{lof}{\contentsline {figure}{\numberline {12}{\ignorespaces Unconditional StyleGAN2-FFHQ samples at $\psi =1$ (the four seeds of the paper's Figure~11). The faces are sharp and varied and show none of the ``water-droplet'' artefacts of the first StyleGAN. (\Cref  {sec:stylegan}.)}}{16}{figure.caption.30}\protected@file@percent }
+\newlabel{fig:sg-ffhq}{{12}{16}{Unconditional StyleGAN2-FFHQ samples at $\psi =1$ (the four seeds of the paper's Figure~11). The faces are sharp and varied and show none of the ``water-droplet'' artefacts of the first StyleGAN. (\Cref {sec:stylegan}.)}{figure.caption.30}{}}
+\newlabel{fig:sg-ffhq@cref}{{[figure][12][]12}{[1][16][]16}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {13}{\ignorespaces Cross-identity consistency of the ``big smile'' GANSpace component (PC$_{19}$, layer~4). Rows are four unrelated identities; columns are $-\sigma $, base, $+\sigma $. The same edit adds a comparable smile to each subject while preserving identity. (\Cref  {subsec:gs-cross}.)}}{17}{figure.caption.31}\protected@file@percent }
+\newlabel{fig:gs-cross}{{13}{17}{Cross-identity consistency of the ``big smile'' GANSpace component (PC$_{19}$, layer~4). Rows are four unrelated identities; columns are $-\sigma $, base, $+\sigma $. The same edit adds a comparable smile to each subject while preserving identity. (\Cref {subsec:gs-cross}.)}{figure.caption.31}{}}
+\newlabel{fig:gs-cross@cref}{{[figure][13][]13}{[1][16][]17}{}{}{}}
+\@writefile{lof}{\contentsline {figure}{\numberline {14}{\ignorespaces GANSpace edits applied to the $\mathcal  {W}^{+}$-inverted real face. Rows are principal-component directions (full-W and layer-restricted); columns sweep $-2\sigma \!\to \!+2\sigma $ with the reconstruction in the centre. Identity is preserved, but the pose directions (PC$_2$ and its coarse-layer restriction) transfer most clearly while global directions change little.}}{18}{figure.caption.32}\protected@file@percent }
+\newlabel{fig:inv-edits}{{14}{18}{GANSpace edits applied to the $\Wspace ^{+}$-inverted real face. Rows are principal-component directions (full-W and layer-restricted); columns sweep $-2\sigma \!\to \!+2\sigma $ with the reconstruction in the centre. Identity is preserved, but the pose directions (PC$_2$ and its coarse-layer restriction) transfer most clearly while global directions change little}{figure.caption.32}{}}
+\newlabel{fig:inv-edits@cref}{{[figure][14][]14}{[1][16][]18}{}{}{}}
+\bibcite{karras2019style}{1}
+\bibcite{karras2020analyzing}{2}
+\bibcite{goodfellow2014gan}{3}
+\bibcite{huang2017adain}{4}
+\bibcite{harkonen2020ganspace}{5}
+\bibcite{shen2020interfacegan}{6}
+\bibcite{zhang2018lpips}{7}
+\bibcite{simonyan2015vgg}{8}
+\bibcite{karras2020ada}{9}
+\bibcite{abdal2019image2stylegan}{10}
+\bibcite{richardson2021psp}{11}
+\bibcite{tov2021e4e}{12}
+\gdef \@abspage@last{21}

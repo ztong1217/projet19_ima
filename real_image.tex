@@ -1,0 +1,162 @@
+% =============================================================================
+%  Section: Real Image Inversion and Editing
+%  (author: Tong ZHENG -- optimization-based inversion;
+%   encoder-based inversion pSp/e4e covered by other team members)
+% =============================================================================
+
+Every edit so far started from a latent code we already had. Editing a real
+photograph is harder: the pretrained generator has never seen it, so before any
+direction of \Cref{sec:ganspace}--\ref{sec:interfacegan} can be applied, the image
+must be \emph{inverted}---we must find a latent code whose synthesis reproduces it.
+This section describes our optimisation-based inversion and shows that, once a real
+face is in latent space, edit quality is limited mainly by the inversion rather
+than the direction.
+
+\subsection{Why inversion is necessary}
+\label{subsec:inv-why}
+
+Given a target $x_{\text{target}}$ we seek $\latentw^{*}$ with
+$G(\latentw^{*})\approx x_{\text{target}}$; the edited result is then
+$G(\latentw^{*}+\alpha\sigma_k\bm{v}_k)$ for a GANSpace direction $\bm{v}_k$ (or an
+InterFaceGAN boundary normal). Two failure modes compete: if $\latentw^{*}$
+reconstructs the photo poorly, the edit is applied to the wrong face; if it
+reconstructs well but lands in a part of $\Wspace$ the edit directions were not
+calibrated for, those directions behave less predictably. This
+fidelity--editability trade-off structures the experiments below.
+
+\paragraph{Preprocessing.} StyleGAN2-FFHQ expects a tightly aligned, centred face,
+so we first detect the face and take an FFHQ-style square crop (face centred and
+filling most of the frame) before resizing to $1024^{2}$ (\Cref{fig:inv-crop}).
+Without this, a plain centre-crop leaves a small face in a wide scene and the
+optimiser wastes capacity on background and clothing.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.7\linewidth]{inv_crop}
+  \caption{Face-aware preprocessing. Left: detected face box. Middle: FFHQ-style
+  square crop. Right: the $1024^{2}$ network input. Alignment to the FFHQ
+  convention is a precondition for a faithful inversion.}
+  \label{fig:inv-crop}
+\end{figure}
+
+\subsection{Optimisation-based inversion: $\Wspace$ versus $\Wspace^{+}$}
+\label{subsec:inv-opt}
+
+Optimisation-based inversion solves for the latent code directly, by gradient
+descent through the frozen generator under a \emph{perceptual} reconstruction loss
+--- a distance between deep image features (LPIPS/VGG) rather than raw
+pixels~\cite{zhang2018lpips,simonyan2015vgg}, which matches perceived identity
+better than a pixel difference. We compared two variants that differ only in the
+search space and the objective; the number of optimisation steps is the same for
+both.
+
+\paragraph{(a) $\Wspace$-space projection.}
+Following the official StyleGAN2 projector~\cite{karras2020ada}, we optimise a
+single code $\latentw\in\mathbb{R}^{512}$ shared by all $18$ layers, together with
+the generator's noise inputs $\bm{n}$, minimising the perceptual loss plus a small
+penalty that keeps the noise from absorbing the image:
+\begin{equation}
+  \latentw^{*}=\arg\min_{\latentw\in\mathbb{R}^{512},\,\bm{n}}
+  \big\|\,\mathrm{VGG}(G(\latentw,\bm{n}))-\mathrm{VGG}(x_{\text{target}})\,\big\|_2^2
+  +\lambda\,\mathcal{R}_{\text{noise}}(\bm{n}).
+  \label{eq:wproj}
+\end{equation}
+A single $\latentw$ can only produce the kind of face StyleGAN normally generates,
+so it settles on the nearest such face. The reconstruction
+(\Cref{fig:inv-compare}, top) is recognisably the same person but loses
+person-specific detail---smoothed skin, removed asymmetries---and reaches a final
+perceptual distance of $0.086$.
+
+\paragraph{(b) $\Wspace^{+}$ projection (Image2StyleGAN).}
+Following Image2StyleGAN~\cite{abdal2019image2stylegan} we enlarge the space to
+$\Wspace^{+}$, a separate code per layer $\latentw^{+}\in\mathbb{R}^{18\times512}$
+($18\times$ the degrees of freedom), optimising a perceptual$+$pixel-MSE objective
+with the noise held fixed,
+\begin{equation}
+  \latentw^{+*}=\arg\min_{\latentw^{+}\in\mathbb{R}^{18\times512}}
+  \big\|\,\mathrm{VGG}(G(\latentw^{+}))-\mathrm{VGG}(x_{\text{target}})\,\big\|_2^2
+  +\lambda_{\text{mse}}\,\big\|\,G(\latentw^{+})-x_{\text{target}}\,\big\|_2^2 .
+  \label{eq:wplusproj}
+\end{equation}
+The added capacity reproduces the specific image rather than the nearest natural
+face: the reconstruction (\Cref{fig:inv-compare}, bottom) matches identity, face
+shape, hair line and glasses, with a final perceptual distance of $0.0425$, about
+half that of the $\Wspace$ projection.
+
+\begin{figure}[H]
+  \centering
+  \begin{subfigure}{\linewidth}
+    \centering
+    \includegraphics[width=0.7\linewidth]{inv_old_recon}
+    \caption{$\Wspace$-space projection (single $\latentw$, VGG~$+$ noise reg.):
+    recognisable but smoothed; final perceptual distance $0.086$.}
+  \end{subfigure}\\[0.6em]
+  \begin{subfigure}{\linewidth}
+    \centering
+    \includegraphics[width=0.7\linewidth]{inv_new_recon}
+    \caption{$\Wspace^{+}$ projection / Image2StyleGAN (18 per-layer codes,
+    VGG~$+$ pixel-MSE): identity preserved; final perceptual distance $0.0425$.}
+  \end{subfigure}
+  \caption{Reconstruction quality of the two inversions on the same target under
+  the same $1000$-step budget. Each panel shows the target, the reconstruction
+  $G(\latentw^{*})$ and the (log-scale) loss curve. Enlarging the search space from
+  $\Wspace$ to $\Wspace^{+}$ roughly halves the perceptual distance and recovers
+  person-specific detail.}
+  \label{fig:inv-compare}
+\end{figure}
+
+\subsection{Encoder-based inversion: pSp and e4e}
+\label{subsec:inv-encoder}
+
+Applying InterFaceGAN to real images needs the same inversion step. Optimisation-
+based inversion (above) optimises the latent code per image and takes about
+$3$ minutes. A second family replaces this with an \emph{encoder}: a feed-forward
+network trained to predict $\latentw^{+}$ in a single pass. pSp~\cite{richardson2021psp}
+maps an image into $\Wspace^{+}$ through a feature-pyramid encoder, while
+e4e~\cite{tov2021e4e} further constrains its predictions to stay close to the
+usual $\Wspace$ codes so they remain more editable.
+
+\input{psp}
+
+\input{e4e}
+
+\subsection{Quantitative comparison: reconstruction fidelity}
+\label{subsec:inv-quant}
+
+We evaluate the four inversions quantitatively on PSNR, SSIM, LPIPS and FID (\Cref{fig:inv-metrics}). The two
+optimisation methods---\texttt{vgg} (the $\Wspace$ projection) and
+\texttt{image2stylegan} (the $\Wspace^{+}$ projection)---achieve the highest PSNR
+and SSIM, since they fit the target pixels directly. The encoders behave
+differently: pSp gives the best LPIPS and, with e4e, a far lower FID than either
+optimisation method, meaning their reconstructions stay closer to the distribution
+of real faces even when they are less pixel-accurate. e4e is the weakest on the
+per-image fidelity metrics (lowest PSNR/SSIM, highest LPIPS), which is the expected
+price of keeping its codes in the editable region near $\Wspace$; this cost is
+offset by the stronger editability shown in \Cref{subsec:inv-edit}.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/output.png}
+  \caption{Reconstruction fidelity of the four inversions (\texttt{vgg} $=\Wspace$
+  projection, \texttt{image2stylegan} $=\Wspace^{+}$ projection, plus the pSp and
+  e4e encoders) on PSNR, SSIM (higher is better) and LPIPS, FID (lower is better).
+  }
+  \label{fig:inv-metrics}
+\end{figure}
+
+\Cref{fig:inv-recon-grid} shows the reconstructions behind these numbers. All four methods stay recognisably the same person: the optimisation methods (vgg, image2stylegan) keep the background and fine detail closest to the input, while the encoders (pSp, e4e) produce clean, realistic faces but simplify the background and soften identity-specific details---visually matching their weaker PSNR/SSIM yet lower (better) FID.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=\linewidth]{figures/recon.png}
+  \caption{Qualitative reconstructions for three faces}
+  \label{fig:inv-recon-grid}
+\end{figure}
+
+\subsection{Editing the inverted face}
+\label{subsec:inv-edit}
+Starting from the reconstructed images obtained above,
+we perform semantic editing. As an
+example, we apply the smiling direction to the reconstructed real face. The edited
+result demonstrates that semantic manipulation remains possible after inversion.
+The full editing results are shown in \Cref{fig:inv-edits} in the Appendix.

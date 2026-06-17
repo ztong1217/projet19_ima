@@ -1,0 +1,12 @@
+\subsubsection{Encoder-based Image Inversion with e4e}
+The second encoder-based method we consider is e4e, short for encoder4editing. Like pSp, it predicts the latent code of a real image in a single forward pass, without any per-image optimization. The difference lies in its goal: rather than aiming only for the best possible reconstruction, e4e is designed to produce latent codes that remain easy to edit afterwards. It therefore targets the distortion--editability trade-off directly.
+
+The overall setup of e4e is the same as pSp. A fixed, pre-trained StyleGAN generator is used as the decoder, and an encoder maps the input image into the extended latent space \(W+\), with one style vector per synthesis layer. What e4e changes is \emph{where} in \(W+\) the predicted code is allowed to land. The key observation is that codes lying far from the usual \(W\) codes reconstruct an image well but edit poorly, so e4e constrains its predictions to stay close to \(W\).
+
+To achieve this, e4e does not predict 18 fully independent style vectors. Instead it predicts a single base code together with a small offset for each layer:
+\[
+\text{input image} \rightarrow \text{e4e encoder} \rightarrow w + \Delta_i \rightarrow \text{StyleGAN generator} \rightarrow \text{output image}.
+\]
+The per-layer offsets \(\Delta_i\) are kept small and are introduced progressively during training. This keeps all 18 style vectors close to a single base vector in the usual \(W\) region, which reduces the variation between layers and preserves editability.
+
+During training, e4e is supervised by the same reconstruction losses as pSp: a pixel-level loss, a perceptual loss, and, for face images, an identity loss. On top of these it adds two terms that enforce editability. A delta-regularization term penalizes the magnitude of the per-layer offsets, keeping the predicted code compact around its base vector. A latent-space adversarial loss uses a discriminator trained to distinguish encoder-predicted codes from real latent codes sampled through StyleGAN's mapping network, pushing the predictions to stay inside the genuine \(W\) distribution. Together these terms trade a small amount of reconstruction fidelity for codes that are noticeably more editable.

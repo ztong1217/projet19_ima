@@ -1,0 +1,165 @@
+% =============================================================================
+%  Section: StyleGAN as the Common Foundation  (author: Tong ZHENG)
+% =============================================================================
+
+StyleGAN~\cite{karras2019style} and StyleGAN2~\cite{karras2020analyzing} are the
+generator used in every experiment of this report. The editing methods of the
+following sections, GANSpace (\Cref{sec:ganspace}) and InterFaceGAN
+(\Cref{sec:interfacegan}), and the real-image inversion of \Cref{sec:realimage},
+all operate inside a pretrained StyleGAN and rely on the structure of its latent
+space. We therefore recall only the parts of the model that matter for editing and
+describe what we reproduced from the pretrained network.
+
+\subsection{Key ideas of StyleGAN}
+\label{subsec:sg-ideas}
+
+A standard GAN generator~\cite{goodfellow2014gan} maps a random vector
+$\latentz\in\Zspace=\mathbb{R}^{512}$ directly to an image. StyleGAN splits this
+into two stages (\Cref{fig:sg-arch}).
+
+\paragraph{Mapping network and the intermediate space $\Wspace$.}
+A small network $f$ first maps the random code $\latentz$ to an
+\emph{intermediate code} $\latentw=f(\latentz)\in\Wspace=\mathbb{R}^{512}$. Unlike
+$\latentz$, which must follow a fixed Gaussian shape, $\latentw$ is free to follow
+the distribution of real facial attributes. This is the usual explanation for why
+$\Wspace$ is more \emph{disentangled} than $\Zspace$, and $\Wspace$ is the space in
+which we perform every edit.
+
+\paragraph{Style modulation.}
+The image is built by a separate \emph{synthesis network} that starts from a fixed
+$4\times4$ tensor and grows it up to $1024\times1024$. The code $\latentw$ is not
+fed in as a normal input; instead, at every layer it is turned into a \emph{style}
+that rescales that layer's features through adaptive instance normalisation
+(AdaIN)~\cite{huang2017adain}:
+\begin{equation}
+  \mathrm{AdaIN}(\bm{x},\latentw)=\bm{y}_{s}\,\frac{\bm{x}-\mu(\bm{x})}{\sigma(\bm{x})}+\bm{y}_{b},
+  \label{eq:adain}
+\end{equation}
+i.e.\ the features $\bm{x}$ are normalised and then scaled and shifted by a style
+$(\bm{y}_s,\bm{y}_b)$ computed from $\latentw$. StyleGAN2 reaches the same effect by
+folding the style into the convolution weights, which removes the ``water-droplet''
+artefacts of the first StyleGAN. Either way, an edit changes $\latentw$ and the
+style modulation carries that change through to the pixels.
+
+\paragraph{Layer-wise control and noise.}
+Because a copy of $\latentw$ is injected at every resolution, different layers
+control different scales of the image. In practice the coarse layers
+($4^2$--$8^2$) govern pose and face shape, the middle layers ($16^2$--$32^2$)
+govern facial features and expression, and the fine layers ($64^2$--$1024^2$)
+govern colour and texture. Separate per-pixel noise inputs add the small random
+detail (individual hair strands, freckles), so $\latentw$ does not have to encode
+it. GANSpace exploits this layer hierarchy in \Cref{sec:ganspace}.
+
+\paragraph{The truncation trick.}
+Sample quality can be traded against diversity by pulling $\latentw$ partway towards
+the average code $\bar{\latentw}$,
+$\latentw'=\bar{\latentw}+\psi\,(\latentw-\bar{\latentw})$ with $\psi\in[0,1]$:
+a smaller $\psi$ gives more typical but less varied faces, while $\psi=1$ leaves the
+sample unchanged.
+
+\begin{figure}[htbp]
+  \centering
+  \begin{tikzpicture}[
+      font=\small,
+      box/.style={draw, rounded corners, minimum height=8mm, align=center,
+                  inner sep=3pt},
+      synth/.style={draw, fill=blue!6, minimum width=15mm, minimum height=8mm,
+                    align=center},
+      arr/.style={-{Latex[length=2mm]}, thick}]
+    % mapping path
+    \node[box, fill=gray!8] (z) {$\latentz\sim\mathcal{N}(0,I)$\\$\Zspace=\mathbb{R}^{512}$};
+    \node[box, fill=orange!12, right=8mm of z] (map) {Mapping\\ $f$ (8-layer MLP)};
+    \node[box, fill=green!10, right=8mm of map] (w) {$\latentw=f(\latentz)$\\$\Wspace=\mathbb{R}^{512}$};
+    \draw[arr] (z) -- (map);
+    \draw[arr] (map) -- (w);
+    % synthesis stack
+    \node[synth, below=12mm of z.south west, anchor=west] (s1) {const\\$4^2$};
+    \node[synth, right=6mm of s1] (s2) {synth\\$8^2$};
+    \node[synth, right=6mm of s2] (s3) {synth\\$32^2$};
+    \node[synth, right=6mm of s3] (s4) {synth\\$1024^2$};
+    \node[right=5mm of s4] (img) {image $G(\latentw)$};
+    \draw[arr] (s1) -- (s2);
+    \draw[arr] (s2) -- (s3);
+    \draw[arr] (s3) -- node[above, font=\scriptsize]{$\cdots$} (s4);
+    \draw[arr] (s4) -- (img);
+    % style injections A_i
+    \foreach \s/\lab in {s1/coarse, s2/coarse, s3/middle, s4/fine}{
+      \draw[arr, dashed] (w.south) .. controls +(0,-6mm) and +(0,6mm) .. (\s.north)
+        node[midway, font=\scriptsize, fill=white, inner sep=1pt]{$A$};
+    }
+    \node[font=\scriptsize, align=center] at ($(s1)!0.5!(s4)+(0,-9mm)$)
+      {style modulation by $\latentw$ at every layer
+       \;(coarse $\!\to\!$ pose, fine $\!\to\!$ colour)};
+  \end{tikzpicture}
+  \caption{StyleGAN generator. The mapping network turns the random code
+  $\latentz$ into the intermediate code $\latentw$, which is injected at every
+  resolution of the synthesis network as a style. Editing in this report modifies
+  $\latentw$; the layer at which the change is injected sets the scale of the
+  effect.}
+  \label{fig:sg-arch}
+\end{figure}
+
+\subsection{Why StyleGAN is suitable for latent editing}
+\label{subsec:sg-why}
+
+Three properties of this design matter for the editing that follows.
+\begin{enumerate}
+  \item \textbf{A disentangled space $\Wspace$.} Because $f$ can reshape the random
+  prior, semantic attributes tend to line up with roughly \emph{straight-line}
+  directions of $\Wspace$. Both methods we use rely on this: GANSpace looks for
+  these directions with PCA, InterFaceGAN with linear classifiers.
+  \item \textbf{Layer-wise injection.} Applying an edit at only a subset of the
+  $18$ style inputs restricts it to one scale (for instance pose rather than
+  colour). GANSpace uses this in \Cref{subsec:gs-layerwise}.
+  \item \textbf{Smoothness.} Moving gradually through $\Wspace$ gives a continuous
+  sequence of plausible faces, so a small step $\latentw+\alpha\bm{v}$ produces a
+  small, realistic change. This holds only while $\latentw$ stays in the range the
+  generator maps to realistic faces, which becomes important for real images in
+  \Cref{sec:realimage}.
+\end{enumerate}
+
+\subsection{What we reproduced, and what we learned}
+\label{subsec:sg-repro}
+
+Training such a generator from scratch was out of scope, so we used the official
+pretrained StyleGAN2-FFHQ network and verified that we can sample from it and
+manipulate its latent codes. This is the same generator reused in
+\Cref{sec:ganspace} and \Cref{sec:realimage}.
+
+\paragraph{Unconditional synthesis.}
+The faces we generate are sharp, varied and free of the ``water-droplet''
+artefacts of the first StyleGAN, which confirms a correct setup
+(\Cref{fig:sg-ffhq}, appendix). Lowering $\psi$ makes the samples more uniform, as
+expected from the truncation trade-off above.
+
+\paragraph{Style mixing: evidence of layer-wise control.}
+\Cref{fig:sg-mixing} reproduces the style-mixing experiment. The grid's top row
+and left column are independently sampled source faces. Each interior cell keeps
+the \emph{fine} styles (higher-resolution layers 7--17) of its \emph{row} source
+and replaces the \emph{coarse} styles (lower-resolution layers 0--6) with those of
+its \emph{column} source. Pose, face shape and overall structure therefore follow
+the column, while colour, skin tone and lighting follow the row. This is visible in
+the grid: every interior face in a row with a dark-skinned left source keeps that
+skin tone while taking its structure from the face at the top of its column. It
+confirms that $\latentw$ acts at different scales depending on the injection layer,
+the property GANSpace turns into separate edits.
+
+\begin{figure}[htbp]
+  \centering
+  \includegraphics[width=0.82\linewidth]{sg_style_mixing}
+  \caption{Style mixing on StyleGAN2-FFHQ. The top row and left column are
+  independently sampled sources. Each interior cell takes its \emph{coarse} styles
+  (layers 0--6) from the column source and its \emph{fine} styles (layers 7--17)
+  from the row source, so structure and pose follow the column while colour and
+  lighting follow the row. This illustrates the layer-wise behaviour of $\Wspace$.}
+  \label{fig:sg-mixing}
+\end{figure}
+
+\paragraph{What we learned.}
+The point of the reproduction was to make the latent space of a working generator
+available for editing. Two observations carry into the next sections. First, the
+layer hierarchy is real and visible (\Cref{fig:sg-mixing}), which justifies the
+layer-restricted edits used in \Cref{sec:ganspace}. Second, this good behaviour
+holds only while $\latentw$ stays in the range that produces realistic faces;
+pushing it too far, by an over-strong edit or an inexact inversion, produces the
+distortions we examine for real images in \Cref{sec:realimage}.

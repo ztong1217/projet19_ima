@@ -1,0 +1,19 @@
+\subsubsection{Encoder-based Image Inversion with pSp}
+The first encoder-based method we consider is pSp, short for pixel2style2pixel. It provides a fast alternative for image inversion by directly predicting the latent code of a real image in one forward pass, without requiring per-image optimization.
+
+The main idea of pSp is to use a fixed, pre-trained StyleGAN generator as a decoder. Given an input image, the pSp encoder maps it into the extended latent space \(W+\). This space contains 18 different style vectors, one for each StyleGAN synthesis layer. The predicted style vectors are then fed into StyleGAN to reconstruct or translate the image:
+\[
+\text{input image} \rightarrow \text{pSp encoder} \rightarrow W+ \rightarrow \text{StyleGAN generator} \rightarrow \text{output image}.
+\]
+
+A key point of pSp is its hierarchical style encoding. Instead of predicting all style vectors from a single final feature vector, pSp uses a feature pyramid over a ResNet backbone. Different feature scales are used to predict different groups of style vectors. Coarse styles mainly control global structure, such as pose and face shape. Medium styles control facial components and expression. Fine styles control local details, colors, and texture. This design matches the layer-wise structure of StyleGAN and helps improve reconstruction quality.
+
+\begin{figure}[H]
+  \centering
+  \includegraphics[width=0.92\linewidth]{figures/psp.png}
+  \caption{Structure of pSp
+  }
+  \label{fig:psp}
+\end{figure}
+
+During training, the pSp encoder is supervised by several losses. The pixel-level loss encourages the output to remain close to the target image. The perceptual loss improves visual similarity at a feature level. For face images, an identity loss is also used to better preserve the person's identity. A latent regularization term keeps the predicted latent code close to the average StyleGAN latent vector, which helps maintain realism and stability.
